@@ -1,0 +1,595 @@
+<!-- 
+  Where Are You in the Woods? Quiz
+  Copyright 2025 Shawn Douglas
+  All rights reserved. shawndouglas.com
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Where Are You in the Woods?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+font-family: Georgia, serif;
+background:#0f1a14;
+color:#f4f1e8;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+max-width:720px;
+width:100%;
+background:#1b2a20;
+padding:30px;
+border-radius:12px;
+box-shadow:0 15px 40px rgba(0,0,0,.5);
+}
+
+h1{text-align:center;margin-bottom:5px;}
+.subtitle{text-align:center;color:#d1c6a5;margin-bottom:25px;}
+
+.progress-label{
+text-align:center;
+margin-bottom:10px;
+opacity:.8;
+font-size:14px;
+}
+
+.question{
+font-size:20px;
+margin-bottom:20px;
+}
+
+.answers button{
+display:block;
+width:100%;
+margin:10px 0;
+padding:14px;
+background:#2c3e32;
+border:none;
+border-radius:8px;
+color:#fff;
+cursor:pointer;
+font-size:16px;
+text-align:left;
+}
+
+.answers button:hover{
+background:#3c5545;
+}
+
+.progress{
+height:8px;
+background:#333;
+border-radius:4px;
+margin-bottom:25px;
+overflow:hidden;
+}
+
+.progress-bar{
+height:8px;
+background:#c48a2e;
+width:0%;
+}
+
+.result{
+display:none;
+margin-top:20px;
+}
+
+.parchment{
+background:#efe6c9;
+color:#2b2b2b;
+padding:35px;
+border-radius:8px;
+box-shadow:0 10px 30px rgba(0,0,0,.4);
+animation:parchmentReveal 1.2s ease forwards;
+transform:scale(.95);
+opacity:0;
+}
+
+@keyframes parchmentReveal{
+to{opacity:1;transform:scale(1);}
+}
+
+.share-card{
+background:linear-gradient(145deg,#f4ead2,#e7d9b0);
+border-radius:10px;
+padding:22px;
+margin-bottom:25px;
+text-align:center;
+box-shadow:0 6px 20px rgba(0,0,0,.25);
+}
+
+.share-title{
+font-size:14px;
+letter-spacing:1px;
+text-transform:uppercase;
+color:#6b5a2b;
+margin-bottom:8px;
+}
+
+.share-archetype{
+font-size:34px;
+font-weight:bold;
+margin-bottom:6px;
+}
+
+.share-season{
+font-size:15px;
+color:#3d351c;
+opacity:.85;
+}
+
+.archetype-title{
+font-size:30px;
+margin-bottom:10px;
+}
+
+.season{
+font-size:18px;
+font-weight:bold;
+margin-bottom:15px;
+color:#5b4a1d;
+}
+
+.modifier{
+font-style:italic;
+margin-bottom:20px;
+}
+
+.cta{text-align:center;margin-top:25px;}
+
+.cta button{
+background:#c48a2e;
+border:none;
+padding:14px 20px;
+border-radius:8px;
+font-size:18px;
+cursor:pointer;
+}
+
+.share{text-align:center;margin-top:18px;}
+
+.share button{
+background:#3c5545;
+border:none;
+padding:12px 18px;
+border-radius:8px;
+color:white;
+cursor:pointer;
+}
+
+.restart{
+margin-top:18px;
+background:#333;
+border:none;
+padding:12px 18px;
+border-radius:8px;
+cursor:pointer;
+color:white;
+}
+
+.logo{
+margin-top:25px;
+font-size:14px;
+text-align:center;
+opacity:.7;
+}
+
+.logo a{
+color:#d1c6a5;
+text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Where Are You in the Woods?</h1>
+<div class="subtitle">Sometimes the first step is simply knowing where you are.</div>
+
+<div id="intro">
+
+<p>Sometimes men reach a season where the old path stops making sense — and the next one isn't fully clear yet.</p>
+
+<p>These questions aren't a test — they're just a way to help you locate where you might be in the woods right now.</p>
+
+<button id="beginButton">Begin</button>
+
+</div>
+
+<div id="quiz" style="display:none">
+
+<div class="progress-label" id="progressLabel"></div>
+
+<div class="progress">
+<div class="progress-bar" id="progress"></div>
+</div>
+
+<div id="question" class="question"></div>
+<div id="answers" class="answers"></div>
+
+</div>
+
+<div id="result" class="result"></div>
+
+<div class="logo">
+Made by <a href="https://beacons.ai/askshawndouglas" target="_blank">Shawn Douglas</a>
+</div>
+
+</div>
+
+<script>
+
+/* START QUIZ */
+
+function startQuiz(){
+document.getElementById("intro").style.display="none"
+document.getElementById("quiz").style.display="block"
+showQuestion()
+}
+
+/* QUESTIONS */
+
+const questions=[
+
+{
+q:"When life feels off, which of these comes closest to what you're carrying?",
+a:[
+{text:"A quiet restlessness — like I'm on a path that no longer fits who I'm becoming",type:"Pilgrim"},
+{text:"A weight I can't set down — too many people depend on me to stop",type:"Watchman"},
+{text:"A low-grade frustration — like the pieces of my life won't come together the way they should",type:"Steward"},
+{text:"An itch to build something — like I have energy and vision but nowhere clear to pour it yet",type:"Builder"},
+{text:"A low-grade vigilance — like something I've built or love is under threat and needs defending",type:"Protector"}
+]
+},
+
+{
+q:"When things get chaotic, which instinct shows up first?",
+a:[
+{text:"Am I even moving in the right direction?",type:"Pilgrim"},
+{text:"I lock in — people need me to hold the line",type:"Watchman"},
+{text:"I start looking for what's out of order and try to restructure it",type:"Steward"},
+{text:"I start designing a better system to fix what's broken",type:"Builder"},
+{text:"I identify what matters most and put myself between it and the threat",type:"Protector"}
+]
+},
+
+{
+q:"How does your work feel most days?",
+a:[
+{text:"Like the work I'm doing doesn't quite match what I feel called to",type:"Pilgrim"},
+{text:"Like a responsibility I carry faithfully, even when it drains me",type:"Watchman"},
+{text:"Like one more domain I'm trying to integrate with everything else",type:"Steward"},
+{text:"Like a place where I come alive — but I want to build something more fully mine",type:"Builder"},
+{text:"Like something I do partly to protect what I'm building at home and in my faith",type:"Protector"}
+]
+},
+
+{
+q:"When you imagine the life you're trying to build, where does your energy naturally go?",
+a:[
+{text:"Searching for greater clarity about direction before moving",type:"Pilgrim"},
+{text:"Holding everything together for the people depending on me",type:"Watchman"},
+{text:"Figuring out how all parts of life can finally work together",type:"Steward"},
+{text:"Designing and building the tangible structure",type:"Builder"},
+{text:"Making sure what matters most isn't compromised",type:"Protector"}
+]
+},
+
+{
+q:"When you're running low and the people you love still need something from you, what happens inside?",
+a:[
+{text:"I wonder if I'm showing up as the right version of myself",type:"Pilgrim"},
+{text:"I push through — their need doesn't change because I'm tired",type:"Watchman"},
+{text:"I feel the gap between the husband and father I want to be and the one I have bandwidth to be",type:"Steward"},
+{text:"I get frustrated — I want to build something better for them",type:"Builder"},
+{text:"I show up because protecting them is non-negotiable",type:"Protector"}
+]
+},
+
+{
+q:"Which tension feels closest right now?",
+a:[
+{text:"I feel pulled toward a new direction but have obligations I can't leave",type:"Pilgrim"},
+{text:"I want to rest but too many people depend on me",type:"Watchman"},
+{text:"I want faith, marriage, work and mission to finally feel coherent",type:"Steward"},
+{text:"I have a vision but can't find runway to build it",type:"Builder"},
+{text:"Most of my energy goes toward defending what already exists",type:"Protector"}
+]
+},
+
+{
+q:"If this season is asking something of you, what does it feel like?",
+a:[
+{text:"Stop following borrowed maps and trust my path",type:"Pilgrim"},
+{text:"Carry responsibility without losing myself",type:"Watchman"},
+{text:"Build a life that finally holds together",type:"Steward"},
+{text:"Stop preparing and start creating",type:"Builder"},
+{text:"Stand firm without becoming hardened",type:"Protector"}
+]
+}
+
+]
+
+/* RESULTS */
+
+const results={
+
+Watchman:{title:"THE WATCHMAN 🛡️",season:"Season Focus: Carrying responsibility without losing yourself.",text:`At some point, the weight of what you’re responsible for quietly outgrew your ability to rest from it. It can feel like standing in a doorway — arms braced across the frame, holding something open for everyone else, unsure when you last walked through yourself.
+
+People depend on you now in ways they didn’t before. The stakes are real. The obligations don’t pause because you’re tired, and most days you don’t ask them to.
+
+What few people see is the discipline this requires. You’ve learned to hold the line when others can’t. That steadiness under pressure is not nothing — it’s a rare kind of strength that gets forged precisely in seasons like this one.
+
+But here’s the cost that often goes unspoken: you can become so focused on protecting everything that matters that you quietly stop building anything for yourself. The man doing the guarding starts to disappear behind the guard.
+
+The Watchman season isn’t a mistake. It’s a forge. But it was never meant to be your permanent address. The question this season is asking you isn’t whether you can keep carrying it — you’ve already proven you can. It’s asking what you’re guarding toward, and whether the man doing the guarding is someone you’re still becoming.`},
+
+Pilgrim:{title:"THE PILGRIM 🧭",season:"Season Focus: Finding the path that actually fits who you're becoming.",text:`Something in you has outgrown the path you’ve been on. You can feel it even when you can’t fully name it — like standing on unmarked soil, knowing the trail behind you no longer leads anywhere true, and the one ahead hasn’t fully appeared yet.
+
+This season often arrives after you’ve done everything right by the old script. Career, obligations, responsibilities — checked. And yet something essential still feels unresolved, like a question you’ve been too busy to sit with until now.
+
+What’s easy to miss is the courage already present in that restlessness. Most men suppress it or outrun it. The fact that you’re paying attention to it means something important is trying to get through.
+
+The danger of the Pilgrim season is mistaking movement for direction. The urge to change something — anything — can feel like clarity when it’s actually just pressure looking for a release valve. Real discernment moves slower than restlessness.
+
+But the Pilgrim season is not a crisis. It’s an invitation. The old map stopped working because you’ve grown past the territory it describes. What’s being asked of you now isn’t to find the answer — it’s to learn to trust the questions long enough to let the real path emerge.`},
+
+Steward:{title:"THE STEWARD ⚖️",season:"Season Focus: Integrating the life you're responsible for.",text:`You can see what matters. Faith, marriage, work, mission — none of it feels unimportant. The problem isn’t values. It’s that the pieces keep pulling in different directions, like trying to balance a household of invisible weights that all shift the moment you stabilize one.
+
+This season often comes to men who care about everything deeply. The very things you refuse to let go of are what make integration feel so elusive. You’re not scattered — you’re stretched across things that all genuinely deserve your presence.
+
+There’s a real gift developing quietly underneath that tension. Stewards learn to see the whole household of life at once — to hold the long view when everything urgent is competing for attention. That capacity doesn’t come any other way.
+
+The cost to watch for is this: the architecture of a well-ordered life can become a substitute for actually living it. When planning and restructuring become their own rhythm, the life you’re organizing never quite gets inhabited.
+
+The Steward season is asking you to stop managing the pieces separately and start trusting that a life built around what’s true will hold together — not because you engineered it perfectly, but because the foundation is sound.`},
+
+Builder:{title:"THE BUILDER 🪵",season:"Season Focus: Turning vision into something real.",text:`You have energy for this. Vision, drive, a clear sense of what you want to create — those aren’t the problem. The problem is that the runway keeps disappearing before you can use it. Life is full, obligations are real, and the thing you’re trying to build keeps getting pushed to the margin.
+
+This season often comes to men who can see further ahead than their current circumstances allow. You’re not stuck because you lack direction. You’re stuck because the gap between what you can see and what you can currently build is genuinely frustrating.
+
+That forward-seeing quality is rarer than it looks. Most men can’t articulate what they want to build even when given the space. You already know. That clarity is worth protecting.
+
+The trap of the Builder season is substituting preparation for creation. There’s always one more thing to learn, one more condition to wait for, one more obstacle to plan around. At some point the building has to start even when the conditions aren’t perfect — because they never will be.
+
+What this season is asking isn’t for you to figure out the whole structure before you begin. It’s asking you to start with what you can actually build today, and trust that the rest will become visible as you move.`},
+
+Protector:{title:"THE PROTECTOR 🔥",season:"Season Focus: Defending what matters without becoming hardened by the fight.",text:`Something you love is under pressure, and you feel it. Whether it’s your family, your faith, your integrity, or the life you’ve worked to build — there’s a quality of vigilance in you right now that doesn’t fully switch off.
+
+This season often arrives when the world outside starts pressing against the things that matter most. You didn’t choose to be in a defensive posture. You just looked up one day and realized that what you care about required defending, and you were the one positioned to do it.
+
+There’s genuine nobility in that. The willingness to absorb cost in order to protect something worth protecting is not common. It reflects a depth of commitment that most people admire from a distance but rarely embody.
+
+The cost to watch for is this: sustained defense can slowly harden into suspicion. When the Protector posture becomes permanent, the man inside it can start seeing threats where there are none, and the people he’s protecting can start to feel guarded against rather than guarded over.
+
+The Protector season is not asking you to lower your guard. It’s asking you to make sure that what you’re defending still has room to grow — and that the man doing the defending is still free enough inside to be the person worth protecting it for.`}
+
+}
+
+/* QUIZ STATE */
+
+let index=0
+let scores={Pilgrim:0,Watchman:0,Steward:0,Builder:0,Protector:0}
+
+let answerHistory=[]
+let answerOrders=[]
+
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5)}
+
+function showQuestion(){
+
+let q=questions[index]
+
+document.getElementById("question").innerText=q.q
+
+document.getElementById("progressLabel").innerText=`Question ${index+1} of ${questions.length}`
+
+let answers
+
+if(answerOrders[index]){
+answers=answerOrders[index]
+}else{
+answers=shuffle([...q.a])
+answerOrders[index]=answers
+}
+
+let div=document.getElementById("answers")
+div.innerHTML=""
+
+answers.forEach(a=>{
+let btn=document.createElement("button")
+btn.innerText=a.text
+btn.addEventListener("click",()=>selectAnswer(a.type))
+div.appendChild(btn)
+})
+
+if(index>0){
+
+let backBtn=document.createElement("button")
+backBtn.innerText="Go Back"
+backBtn.style.background="#2c3e32"
+backBtn.style.marginTop="12px"
+
+backBtn.addEventListener("click",goBack)
+
+div.appendChild(backBtn)
+
+}
+
+document.getElementById("progress").style.width=((index)/questions.length*100)+"%"
+
+}
+
+function selectAnswer(type){
+
+scores[type]++
+answerHistory[index]=type
+index++
+
+if(index<questions.length){
+showQuestion()
+}else{
+showResult()
+}
+
+}
+
+function goBack(){
+
+index--
+
+let previousAnswer=answerHistory[index]
+
+if(previousAnswer){
+scores[previousAnswer]--
+}
+
+showQuestion()
+
+}
+
+function showResult(){
+
+document.getElementById("quiz").style.display="none"
+
+let sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1])
+
+let primary=sorted[0][0]
+let secondary=sorted[1][0]
+let secondaryScore=sorted[1][1]
+
+let modifier=""
+
+if(secondaryScore>=2){
+
+if(primary==="Watchman" && secondary==="Builder")
+modifier="Your results also carry a strong Builder instinct — the tension between guarding what exists and creating what's next is worth paying close attention to."
+
+if(primary==="Watchman" && secondary==="Protector")
+modifier="Your results also carry a strong Protector instinct — you're not just holding the line, you're holding it around something you'd pay almost any price to keep."
+
+if(primary==="Pilgrim" && secondary==="Builder")
+modifier="Your results also carry a strong Builder instinct — you're not just searching for direction, you're searching for something worth building your life around."
+
+if(primary==="Pilgrim" && secondary==="Protector")
+modifier="Your results also carry a strong Protector instinct — part of what makes this search feel urgent is that the people you love are counting on you to find solid ground."
+
+if(primary==="Steward" && secondary==="Builder")
+modifier="Your results also carry a strong Builder instinct — the integration you're seeking isn't just philosophical, you need to actually construct the life you keep envisioning."
+
+if(primary==="Steward" && secondary==="Protector")
+modifier="Your results also carry a strong Protector instinct — part of what makes integration feel so urgent is that the people depending on you need the whole version of you, not just the parts that survived the week."
+
+if(primary==="Builder" && secondary==="Watchman")
+modifier="Your results also carry a strong Watchman instinct — the tension between building something new and protecting what already exists is real, and this season is asking you to hold both."
+
+if(primary==="Builder" && secondary==="Protector")
+modifier="Your results also carry a strong Protector instinct — what you're trying to build isn't just personal ambition, it's a foundation for the people counting on you."
+
+if(primary==="Protector" && secondary==="Watchman")
+modifier="Your results also carry a strong Watchman instinct — you're not just defending against threats, you're holding a structure together that other people live inside."
+
+if(primary==="Protector" && secondary==="Builder")
+modifier="Your results also carry a strong Builder instinct — what you're protecting deserves not just to survive, but to grow into something worth handing down."
+
+}
+
+let r=results[primary]
+
+let html=`
+
+<div class="parchment">
+
+<div class="share-card">
+<div class="share-title">Where Are You in the Woods?</div>
+<div class="share-archetype">${r.title}</div>
+<div class="share-season">${r.season}</div>
+</div>
+
+<div class="archetype-title">${r.title}</div>
+<div class="season">${r.season}</div>
+
+${modifier?`<div class="modifier">${modifier}</div>`:""}
+
+<p style="white-space:pre-line">${r.text}</p>
+
+<div class="cta">
+<button onclick="window.location.href='#'">Get Your Trail Cards</button>
+</div>
+
+<div class="share">
+<p><strong>Know someone else walking through the woods right now?</strong></p>
+<button onclick="shareResult()">Send This To A Friend</button>
+</div>
+
+<div style="text-align:center; margin-top:18px;">
+<button class="restart" onclick="location.reload()">Take Quiz Again</button>
+</div>
+
+<p style="margin-top:20px;font-size:14px;opacity:.7;text-align:center;">
+These archetypes aren't fixed identities — they're seasons on a trail most men walk more than once. Knowing where you are is how you figure out what's being asked of you next.
+</p>
+
+</div>
+`
+
+document.getElementById("result").innerHTML=html
+document.getElementById("result").style.display="block"
+
+/* CONFETTI */
+
+const confettiInstance = confetti.create(null,{resize:true,useWorker:true})
+
+confettiInstance({
+particleCount:120,
+spread:70,
+origin:{y:0.7}
+})
+
+setTimeout(()=>{
+confettiInstance({
+particleCount:120,
+spread:70,
+origin:{y:0.7}
+})
+},600)
+
+setTimeout(()=>{
+confettiInstance.reset()
+},3000)
+
+}
+
+function shareResult(){
+
+const text="I just discovered my archetype in the 'Where Are You in the Woods?' quiz."
+
+if(navigator.share){
+navigator.share({title:"Where Are You in the Woods?",text:text,url:window.location.href})
+}else{
+navigator.clipboard.writeText(window.location.href)
+alert("Link copied — send it to someone walking the woods with you.")
+}
+
+} document.addEventListener("DOMContentLoaded", function(){
+  const btn = document.getElementById("beginButton")
+  if(btn){ btn.addEventListener("click", startQuiz) }
+})
+
+</script>
+
+</body>
+</html>
